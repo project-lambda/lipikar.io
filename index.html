@@ -74,6 +74,7 @@
 </div>
 <p class="checkout-account" id="checkout-account" hidden><b id="checkout-account-email" dir="auto"></b> দিয়ে সাইন ইন করা আছে। <button class="checkout-text" type="button" id="checkout-sign-out">অন্য ইমেইল ব্যবহার করুন</button></p>
 <p role="status" id="checkout-status">কার্ড চেকআউট লোড হচ্ছে…</p>
+<p class="checkout-account" id="checkout-download" hidden>এবার ম্যাক অ্যাপ নিন (macOS 26 বা তার পরে, অ্যাপল সিলিকন): <a id="checkout-download-link" href="https://download.skribeflow.io/SkribeFlow-0.1.27.dmg">ম্যাকের জন্য ডাউনলোড</a></p>
 <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
   <form class="checkout-dialog-panel" id="checkout-login" novalidate>
     <button class="checkout-close" id="checkout-close" type="button" aria-label="বন্ধ করুন">×</button>
@@ -123,6 +124,8 @@
     const storeKey = 'checkout-session';
     const resendWait = 60;
     const track = window.track || (() => {});
+    // An iPad also reports a Mac platform, but it has touch points.
+    const onMac = /Mac/.test(navigator.platform) && !navigator.maxTouchPoints;
     const el = id => document.getElementById(id);
     const status = el('checkout-status');
     const account = el('checkout-account');
@@ -421,6 +424,8 @@
       note(copy.proPending.replace('{email}', address), 'success');
     }
 
+    el('checkout-download-link').addEventListener('click', () => track('download_started', { surface: 'checkout' }));
+
     remember(restore());
     setStep('email');
     try {
@@ -434,6 +439,9 @@
           if (event.name === 'checkout.completed') {
             note(copy.completed, 'success');
             track('checkout_completed', { plan: openedPlan });
+            // After paying, offer the Mac app and start its download on a Mac.
+            el('checkout-download').hidden = false;
+            if (onMac) el('checkout-download-link').click();
             if (session && openedPlan) void confirmPro(openedPlan, session.email);
           }
         },
@@ -462,7 +470,7 @@
 </section>
 
 <section class="guides"><h2>ব্যবহার নির্দেশিকা</h2><a href="voice-typing-mac/">ম্যাকে বাংলা ও ইংরেজি ভয়েস টাইপিং ↗</a><a href="voice-typing-iphone/">আইফোনে মুখে বলে বাংলা লেখার নিয়ম ↗</a><a href="wispr-flow-alternative/">লিপিকার বনাম Wispr Flow ↗</a></section>
-<section id="faq"><h2>সাধারণ প্রশ্ন</h2><div><details><summary>লিপিকার ভয়েস টাইপিং কীভাবে কাজ করে?</summary><p>লিপিকার আপনার ডিভাইসেই কথাকে লেখায় বদলায়। বলতে বলতে খসড়া দেখতে পাবেন। বলা শেষ হলে অ্যাপটি অপ্রয়োজনীয় শব্দ বাদ দিয়ে যতিচিহ্ন বসাতে পারে। পাঠানোর আগে নাম আর সংখ্যা মিলিয়ে নিন।</p></details><details><summary>বাংলা বাক্যে ইংরেজি শব্দ কীভাবে লিখব?</summary><p>ভাষা হিসেবে Auto বেছে নিয়ে বলুন, “আজকের design review শেষ।” এখানে design review ইংরেজি হরফেই থাকবে। কারও নামের বানান ঠিক রাখতে সেটি নিজের অভিধানে যোগ করুন।</p></details><details><summary>কোন ডিভাইসে চলবে?</summary><p>অ্যাপল সিলিকন ম্যাকে macOS 14.2 বা পরের সংস্করণ এবং আইফোনে iOS 18 বা পরের সংস্করণ লাগবে।</p></details><details><summary>আমার কণ্ঠ কোথায় প্রসেস হয়?</summary><p>আপনার ডিভাইসেই কথা থেকে লেখা তৈরি হয়। চাইলে আইফোনের সঙ্গে নিজের ম্যাক যুক্ত করে সেখানেও কাজটি করতে পারেন।</p></details><details><summary>অ্যাপটি কোথায় পাব?</summary><p>এখনো এখানে অ্যাপ ডাউনলোডের লিংক দেওয়া হয়নি। কীভাবে কাজ করে তা উপরের উদাহরণে দেখতে পারেন।</p></details></div></section>
+<section id="faq"><h2>সাধারণ প্রশ্ন</h2><div><details><summary>লিপিকার ভয়েস টাইপিং কীভাবে কাজ করে?</summary><p>লিপিকার আপনার ডিভাইসেই কথাকে লেখায় বদলায়। বলতে বলতে খসড়া দেখতে পাবেন। বলা শেষ হলে অ্যাপটি অপ্রয়োজনীয় শব্দ বাদ দিয়ে যতিচিহ্ন বসাতে পারে। পাঠানোর আগে নাম আর সংখ্যা মিলিয়ে নিন।</p></details><details><summary>বাংলা বাক্যে ইংরেজি শব্দ কীভাবে লিখব?</summary><p>ভাষা হিসেবে Auto বেছে নিয়ে বলুন, “আজকের design review শেষ।” এখানে design review ইংরেজি হরফেই থাকবে। কারও নামের বানান ঠিক রাখতে সেটি নিজের অভিধানে যোগ করুন।</p></details><details><summary>কোন ডিভাইসে চলবে?</summary><p>অ্যাপল সিলিকন ম্যাকে macOS 14.2 বা পরের সংস্করণ এবং আইফোনে iOS 18 বা পরের সংস্করণ লাগবে।</p></details><details><summary>আমার কণ্ঠ কোথায় প্রসেস হয়?</summary><p>আপনার ডিভাইসেই কথা থেকে লেখা তৈরি হয়। চাইলে আইফোনের সঙ্গে নিজের ম্যাক যুক্ত করে সেখানেও কাজটি করতে পারেন।</p></details><details><summary>অ্যাপটি কোথায় পাব?</summary><p>এই সাইটে ফ্রি অ্যাকাউন্ট খুলুন বা Pro নিন। সাইন ইন করার পর ম্যাক অ্যাপের ডাউনলোড শুরু হয়, আর অ্যাকাউন্ট পেজেও লিংকটি থাকে। আইফোন অ্যাপের ডাউনলোড এখনো চালু হয়নি।</p></details></div></section>
 </main>
 <footer><a class="brand" href="#top"><img src="app-icon.png" alt="" width="40" height="40"><span class="brand-lockup">লিপিকার<span class="brand-by" lang="en">powered by SkribeFlow</span></span></a>
 <div class="contact" id="contact"><strong>যোগাযোগ</strong> · <a href="https://emroze.dev/">Abdullah Emroze</a><br>
