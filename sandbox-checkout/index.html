@@ -16,7 +16,7 @@
       <p>মাঝেমধ্যে মুখে বলে লেখার জন্য।</p>
       <div class="plan-price"><strong>৳০</strong></div>
       <ul><li>সপ্তাহে ২,০০০ শব্দ ডিকটেশন</li><li>বাংলা, ইংরেজি ও মিশ্র ভাষায় ডিকটেশন</li><li>যতিচিহ্ন ও অফলাইন প্রসেসিং</li><li>নিজের অভিধানে ২০টি শব্দ</li><li>মাসে ২টি মিটিং রেকর্ডিং ও সারাংশ</li></ul>
-      <a class="plan-link" href="/#demo">ডেমো দেখুন</a>
+      <a class="plan-link" href="account/index.html" onclick="window.track&&track('plan_clicked',{plan:'free'})">ফ্রি অ্যাকাউন্ট খুলুন</a>
     </article>
     <article class="plan plan-pro">
       <h3>Pro</h3>
@@ -25,11 +25,11 @@
       <p class="annual">বার্ষিক বিল <strong>$49.99</strong> / বছর <span class="plan-savings">৩০% সাশ্রয়</span></p>
       <ul><li>সীমাহীন ডিকটেশন ও নিজের অভিধানে সীমাহীন শব্দ</li><li>উন্নত AI সংশোধন ও নিজের লেখার ধরন</li><li>সীমাহীন মিটিং রেকর্ডিং ও সারাংশ</li><li>পুরো ডিকটেশন হিস্ট্রি</li></ul>
       <div class="plan-checkout">
-  <button class="plan-link" type="button" data-paddle-price="pri_01ma4b61ta4pt9prjct6d051z9" data-plan="monthly" disabled>মাসিক · $5.99 USD</button>
-  <button class="plan-link" type="button" data-paddle-price="pri_01ma4b67hfxxckv9rnkmemk623" data-plan="yearly" disabled>বার্ষিক · $49.99 USD</button>
+  <button class="plan-link" type="button" data-checkout data-monthly-price="pri_01ma4b61ta4pt9prjct6d051z9" data-yearly-price="pri_01ma4b67hfxxckv9rnkmemk623" disabled>Pro নিন</button>
 </div>
 <p class="checkout-account" id="checkout-account" hidden><b id="checkout-account-email" dir="auto"></b> দিয়ে সাইন ইন করা আছে। <button class="checkout-text" type="button" id="checkout-sign-out">অন্য ইমেইল ব্যবহার করুন</button></p>
 <p role="status" id="checkout-status">কার্ড চেকআউট লোড হচ্ছে…</p>
+<p class="checkout-account" id="checkout-download" hidden>এবার ম্যাক অ্যাপ নিন (macOS 26 বা তার পরে, অ্যাপল সিলিকন): <a id="checkout-download-link" href="https://download.skribeflow.io/SkribeFlow-0.1.28.dmg">ম্যাকের জন্য ডাউনলোড</a></p>
 <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
   <form class="checkout-dialog-panel" id="checkout-login" novalidate>
     <button class="checkout-close" id="checkout-close" type="button" aria-label="বন্ধ করুন">×</button>
@@ -73,18 +73,20 @@
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
   (() => {
-    const copy = {"bengaliDigits": true, "titles": {"email": "আপনার ইমেইল দিন", "code": "কোডটি লিখুন", "opening": "নিরাপদ পেমেন্ট খুলছে…", "retry": "পেমেন্ট খোলা যায়নি"}, "submit": {"email": "ইমেইলে কোড পাঠান", "code": "পেমেন্টে এগিয়ে যান", "retry": "আবার চেষ্টা করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "{email} অ্যাকাউন্টে Pro চালু হয়েছে। লিপিকার অ্যাপে এই ইমেইল দিয়ে সাইন ইন করুন।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।"};
+    const copy = {"bengaliDigits": true, "titles": {"plan": "প্ল্যান বেছে নিন", "email": "আপনার ইমেইল দিন", "code": "কোডটি লিখুন", "opening": "নিরাপদ পেমেন্ট খুলছে…", "retry": "পেমেন্ট খোলা যায়নি"}, "submit": {"plan": "পেমেন্টে যান", "email": "ইমেইলে কোড পাঠান", "code": "পেমেন্টে এগিয়ে যান", "retry": "আবার চেষ্টা করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "{email} অ্যাকাউন্টে Pro চালু হয়েছে। লিপিকার অ্যাপে এই ইমেইল দিয়ে সাইন ইন করুন।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।"};
     const sandbox = true;
     const api = 'https://skribeflow-api.vercel.app/api/';
     const storeKey = 'checkout-session';
     const resendWait = 60;
     const track = window.track || (() => {});
+    // An iPad also reports a Mac platform, but it has touch points.
+    const onMac = /Mac/.test(navigator.platform) && !navigator.maxTouchPoints;
     const el = id => document.getElementById(id);
     const status = el('checkout-status');
     const account = el('checkout-account');
     const accountEmail = el('checkout-account-email');
     const signOut = el('checkout-sign-out');
-    const buttons = document.querySelectorAll('#pricing [data-paddle-price]');
+    const buttons = document.querySelectorAll('#pricing [data-checkout]');
     const dialog = el('checkout-dialog');
     const form = el('checkout-login');
     const title = el('checkout-title');
@@ -161,7 +163,7 @@
       step = next;
       for (const name in panels) panels[name].hidden = name !== next;
       title.textContent = copy.titles[next];
-      const paying = next === 'opening' || next === 'retry';
+      const paying = next === 'opening' || next === 'retry' || next === 'plan';
       stages[0].classList.toggle('is-done', paying);
       stages[0].toggleAttribute('aria-current', !paying);
       stages[1].toggleAttribute('aria-current', paying);
@@ -240,7 +242,7 @@
       const plan = plans.value;
       if (dialog.open) setStep('opening');
       else note(copy.opening);
-      const result = await request('checkout', { plan }, true);
+      const result = await request('checkout', { plan, environment: sandbox ? 'sandbox' : 'live' }, true);
       if (result.environment !== (sandbox ? 'sandbox' : 'live') || !/^txn_[a-z0-9]+$/.test(result.transaction_id)) {
         throw fail(copy.unavailable);
       }
@@ -377,6 +379,8 @@
       note(copy.proPending.replace('{email}', address), 'success');
     }
 
+    el('checkout-download-link').addEventListener('click', () => track('download_started', { surface: 'checkout' }));
+
     remember(restore());
     setStep('email');
     try {
@@ -390,6 +394,9 @@
           if (event.name === 'checkout.completed') {
             note(copy.completed, 'success');
             track('checkout_completed', { plan: openedPlan });
+            // After paying, offer the Mac app and start its download on a Mac.
+            el('checkout-download').hidden = false;
+            if (onMac) el('checkout-download-link').click();
             if (session && openedPlan) void confirmPro(openedPlan, session.email);
           }
         },
@@ -397,15 +404,12 @@
       for (const button of buttons) {
         button.addEventListener('click', () => {
           note('');
-          plans.value = button.dataset.plan;
-          track('checkout_started', { plan: button.dataset.plan, signed_in: Boolean(session) });
-          if (session) {
-            run(openCheckout);
-            return;
-          }
-          if (step !== 'code') setStep('email');
+          track('checkout_started', { signed_in: Boolean(session) });
+          // The plan is picked inside the dialog. A signed-in visitor skips the email steps.
+          if (session) setStep('plan');
+          else if (step !== 'code') setStep('email');
           dialog.showModal();
-          (step === 'code' ? code : email).focus();
+          if (!session) (step === 'code' ? code : email).focus();
         });
       }
       sync();
