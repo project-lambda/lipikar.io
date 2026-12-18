@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="bn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>স্যান্ডবক্স চেকআউট</title>
+<link rel="stylesheet" href="/site.css">
+<main><section id="pricing" aria-labelledby="pricing-title">
+  <div class="pricing-heading">
+    <h2 id="pricing-title">মূল্য</h2>
+    <p>স্যান্ডবক্স চেকআউট পরীক্ষার জন্য। Paddle-এর টেস্ট কার্ড ব্যবহার করুন।</p>
+  </div>
+  <div class="plan-grid">
+    <article class="plan">
+      <h3>ফ্রি</h3>
+      <p>মাঝেমধ্যে মুখে বলে লেখার জন্য।</p>
+      <div class="plan-price"><strong>৳০</strong></div>
+      <ul><li>সপ্তাহে ২,০০০ শব্দ ডিকটেশন</li><li>বাংলা, ইংরেজি ও মিশ্র ভাষায় ডিকটেশন</li><li>যতিচিহ্ন ও অফলাইন প্রসেসিং</li><li>নিজের অভিধানে ২০টি শব্দ</li><li>মাসে ২টি মিটিং রেকর্ডিং ও সারাংশ</li></ul>
+      <a class="plan-link" href="/#demo">ডেমো দেখুন</a>
+    </article>
+    <article class="plan plan-pro">
+      <h3>Pro</h3>
+      <p>প্রতিদিনের ডিকটেশন ও মিটিংয়ের জন্য।</p>
+      <div class="plan-price"><strong>$5.99</strong> <span>/ মাস</span></div>
+      <p class="annual">বার্ষিক বিল <strong>$49.99</strong> / বছর <span class="plan-savings">৩০% সাশ্রয়</span></p>
+      <ul><li>সীমাহীন ডিকটেশন ও নিজের অভিধানে সীমাহীন শব্দ</li><li>উন্নত AI সংশোধন ও নিজের লেখার ধরন</li><li>সীমাহীন মিটিং রেকর্ডিং ও সারাংশ</li><li>পুরো ডিকটেশন হিস্ট্রি</li></ul>
+      <div class="plan-checkout">
+  <button class="plan-link" type="button" data-paddle-price="pri_01ma4b61ta4pt9prjct6d051z9" disabled>মাসিক · $5.99 USD</button>
+  <button class="plan-link" type="button" data-paddle-price="pri_01ma4b67hfxxckv9rnkmemk623" disabled>বার্ষিক · $49.99 USD</button>
+</div>
+<p role="status" id="checkout-status">কার্ড চেকআউট লোড হচ্ছে…</p>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+  (() => {
+    const status = document.getElementById('checkout-status');
+    const buttons = document.querySelectorAll('#pricing [data-paddle-price]');
+    const unavailable = "\u099a\u09c7\u0995\u0986\u0989\u099f \u0996\u09c1\u09b2\u099b\u09c7 \u09a8\u09be\u0964 \u0986\u09ac\u09be\u09b0 \u099a\u09c7\u09b7\u09cd\u099f\u09be \u0995\u09b0\u09c1\u09a8 \u09ac\u09be \u09af\u09cb\u0997\u09be\u09af\u09cb\u0997 \u0995\u09b0\u09c1\u09a8\u0964";
+    try {
+      if (true) Paddle.Environment.set('sandbox');
+      Paddle.Initialize({
+        token: "test_83a552107b7023cc6874748afc7",
+        checkout: { settings: { displayMode: 'overlay', allowedPaymentMethods: ['card'] } },
+        eventCallback(event) {
+          if (event.name === 'checkout.error') status.textContent = unavailable;
+          if (event.name === 'checkout.completed') status.textContent = "\u09aa\u09c7\u09ae\u09c7\u09a8\u09cd\u099f \u09b8\u09ae\u09cd\u09aa\u09a8\u09cd\u09a8 \u09b9\u09df\u09c7\u099b\u09c7\u0964 \u09b0\u09b8\u09bf\u09a6\u09c7\u09b0 \u099c\u09a8\u09cd\u09af \u0987\u09ae\u09c7\u0987\u09b2 \u09a6\u09c7\u0996\u09c1\u09a8\u0964";
+        },
+      });
+      for (const button of buttons) {
+        button.disabled = false;
+        button.addEventListener('click', () => {
+          status.textContent = '';
+          try {
+            Paddle.Checkout.open({ items: [{ priceId: button.dataset.paddlePrice, quantity: 1 }] });
+          } catch {
+            status.textContent = unavailable;
+          }
+        });
+      }
+      status.textContent = '';
+    } catch {
+      status.textContent = unavailable;
+    }
+  })();
+</script>
+
+    </article>
+  </div>
+</section></main>
+</html>
