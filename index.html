@@ -467,7 +467,7 @@
   })();
 
   (() => {
-    const copy = {"bengaliDigits": true, "titles": {"plan": "প্ল্যান বেছে নিন", "email": "আপনার ইমেইল দিন", "code": "কোডটি লিখুন", "opening": "নিরাপদ পেমেন্ট খুলছে…", "retry": "পেমেন্ট খোলা যায়নি"}, "submit": {"plan": "পেমেন্টে যান", "email": "ইমেইলে কোড পাঠান", "code": "পেমেন্টে এগিয়ে যান", "retry": "আবার চেষ্টা করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "{email} অ্যাকাউন্টে Pro চালু হয়েছে। লিপিকার অ্যাপে এই ইমেইল দিয়ে সাইন ইন করুন।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।"};
+    const copy = {"bengaliDigits": true, "titles": {"plan": "প্ল্যান বেছে নিন", "email": "আপনার ইমেইল দিন", "code": "কোডটি লিখুন", "opening": "নিরাপদ পেমেন্ট খুলছে…", "retry": "পেমেন্ট খোলা যায়নি"}, "submit": {"plan": "পেমেন্টে যান", "email": "ইমেইলে কোড পাঠান", "code": "পেমেন্টে এগিয়ে যান", "retry": "আবার চেষ্টা করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "refused": {"temporary_email": "অস্থায়ী বা ফরোয়ার্ডিং ইমেইল ব্যবহার করা যাবে না। আপনার নিজের ইমেইল দিন।", "unreachable_email": "এই ঠিকানায় ইমেইল পৌঁছায় না। বানানটি দেখে নিন।"}, "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "{email} অ্যাকাউন্টে Pro চালু হয়েছে। লিপিকার অ্যাপে এই ইমেইল দিয়ে সাইন ইন করুন।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।"};
     const sandbox = false;
     const api = 'https://skribeflow-api.vercel.app/api/';
     const resendWait = 60;
@@ -607,7 +607,7 @@
       if (response.ok) return result;
       if (signed && response.status === 401) throw fail(copy.expired, { signIn: true });
       if (response.status === 429) throw fail(copy.wait);
-      if (path === 'account?action=request-code' && response.status === 400) throw fail(copy.badEmail);
+      if (path === 'account?action=request-code' && response.status === 400) throw fail(copy.refused[result.code] || copy.badEmail);
       if (path === 'account?action=verify-code' && [400, 401].includes(response.status)) {
         throw fail(copy.invalidCode, { wrongCode: true });
       }

@@ -33,7 +33,7 @@
       <div id="checkout-email-step">
         <label for="checkout-email">ইমেইল ঠিকানা</label>
         <input id="checkout-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@example.com" aria-describedby="checkout-email-help">
-        <p class="checkout-help" id="checkout-email-help">লিপিকার অ্যাকাউন্টের ইমেইল দিন। পাসওয়ার্ড লাগবে না। নতুন অ্যাকাউন্টে ১৪ দিনের Pro ডেমো থাকে।</p>
+        <p class="checkout-help" id="checkout-email-help">লিপিকার অ্যাকাউন্টের ইমেইল দিন। পাসওয়ার্ড লাগবে না। আপনার প্রথম অ্যাকাউন্টে ১৪ দিনের Pro ডেমো থাকে।</p>
       </div>
       <div id="checkout-code-step" hidden>
         <p class="checkout-sent"><b id="checkout-recipient" dir="auto"></b> ঠিকানায় ৬ সংখ্যার কোড পাঠিয়েছি। <button class="checkout-text" type="button" id="checkout-change-email">ইমেইল বদলান</button></p>
@@ -159,7 +159,7 @@
   })();
 
   (() => {
-    const copy = {"bengaliDigits": true, "titles": {"email": "অ্যাকাউন্টে সাইন ইন করুন", "code": "কোডটি লিখুন"}, "submit": {"email": "ইমেইলে কোড পাঠান", "code": "সাইন ইন করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "Pro চালু আছে।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।", "locale": "bn-BD", "plans": {"pro": "Pro", "trial": "Pro ডেমো", "free": "ফ্রি"}, "billing": {"monthly": "মাসিক", "yearly": "বার্ষিক"}, "proUntil": "বর্তমান মেয়াদ {date} পর্যন্ত।", "daysLeft": "{n} দিন বাকি", "dayLeft": "{n} দিন বাকি", "trialUntil": "{date} পর্যন্ত সব Pro সুবিধা পাবেন। এরপর অ্যাকাউন্ট ফ্রি প্ল্যানে চলবে।", "trialEnded": "আপনার ১৪ দিনের Pro ডেমো {date} তারিখে শেষ হয়েছে।", "freeDetail": "ম্যাক ও আইফোনে সপ্তাহে ২,০০০ শব্দ ডিকটেশন।", "sandboxPro": "পরীক্ষার জন্য এই অ্যাকাউন্টে স্যান্ডবক্স Pro চালু আছে।", "words": "{n} শব্দ ডিকটেশন", "wordsOfLimit": "ফ্রি প্ল্যানের {limit} শব্দের মধ্যে। প্রতি সোমবার গণনা নতুন করে শুরু হয়।", "wordsUnlimited": "আপনার প্ল্যানে সাপ্তাহিক সীমা নেই।", "handoffReady": "অ্যাপে ফিরে যান", "handoffReadyHelp": "ব্রাউজার SkribeFlow অ্যাপ খুলতে অনুমতি চাইতে পারে। অনুমতি দিলেই সাইন ইন হয়ে যাবে। কিছু না হলে বোতামটি চাপুন।", "handoffFailed": "অ্যাপ যুক্ত করা যায়নি", "handoffAsk": "অ্যাপ যুক্ত করুন", "handoffAskHelp": "আপনি এখানে সাইন ইন করাই আছেন, তাই আর কোড লাগবে না।", "continueAs": "{email} দিয়ে চালিয়ে যান", "openApp": "অ্যাপ খুলুন", "tryAgain": "আবার চেষ্টা করুন", "downloadStarted": "ডাউনলোড শুরু হয়েছে। ফাইলটি খুলে অ্যাপটি Applications-এ টেনে নিয়ে চালু করুন। এক ক্লিকেই এই অ্যাকাউন্টে যুক্ত হবে, আর কোড লাগবে না। ডাউনলোড শুরু না হলে বোতামটি চাপুন।"};
+    const copy = {"bengaliDigits": true, "titles": {"email": "অ্যাকাউন্টে সাইন ইন করুন", "code": "কোডটি লিখুন"}, "submit": {"email": "ইমেইলে কোড পাঠান", "code": "সাইন ইন করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "refused": {"temporary_email": "অস্থায়ী বা ফরোয়ার্ডিং ইমেইল ব্যবহার করা যাবে না। আপনার নিজের ইমেইল দিন।", "unreachable_email": "এই ঠিকানায় ইমেইল পৌঁছায় না। বানানটি দেখে নিন।"}, "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "Pro চালু আছে।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।", "locale": "bn-BD", "plans": {"pro": "Pro", "trial": "Pro ডেমো", "free": "ফ্রি"}, "billing": {"monthly": "মাসিক", "yearly": "বার্ষিক"}, "proUntil": "বর্তমান মেয়াদ {date} পর্যন্ত।", "daysLeft": "{n} দিন বাকি", "dayLeft": "{n} দিন বাকি", "trialUntil": "{date} পর্যন্ত সব Pro সুবিধা পাবেন। এরপর অ্যাকাউন্ট ফ্রি প্ল্যানে চলবে।", "trialEnded": "আপনার ১৪ দিনের Pro ডেমো {date} তারিখে শেষ হয়েছে।", "trialUsed": "এই ইমেইলে ১৪ দিনের Pro ডেমো আগেই ব্যবহার হয়েছে।", "freeDetail": "ম্যাক ও আইফোনে সপ্তাহে ২,০০০ শব্দ ডিকটেশন।", "sandboxPro": "পরীক্ষার জন্য এই অ্যাকাউন্টে স্যান্ডবক্স Pro চালু আছে।", "words": "{n} শব্দ ডিকটেশন", "wordsOfLimit": "ফ্রি প্ল্যানের {limit} শব্দের মধ্যে। প্রতি সোমবার গণনা নতুন করে শুরু হয়।", "wordsUnlimited": "আপনার প্ল্যানে সাপ্তাহিক সীমা নেই।", "handoffReady": "অ্যাপে ফিরে যান", "handoffReadyHelp": "ব্রাউজার SkribeFlow অ্যাপ খুলতে অনুমতি চাইতে পারে। অনুমতি দিলেই সাইন ইন হয়ে যাবে। কিছু না হলে বোতামটি চাপুন।", "handoffFailed": "অ্যাপ যুক্ত করা যায়নি", "handoffAsk": "অ্যাপ যুক্ত করুন", "handoffAskHelp": "আপনি এখানে সাইন ইন করাই আছেন, তাই আর কোড লাগবে না।", "continueAs": "{email} দিয়ে চালিয়ে যান", "openApp": "অ্যাপ খুলুন", "tryAgain": "আবার চেষ্টা করুন", "downloadStarted": "ডাউনলোড শুরু হয়েছে। ফাইলটি খুলে অ্যাপটি Applications-এ টেনে নিয়ে চালু করুন। এক ক্লিকেই এই অ্যাকাউন্টে যুক্ত হবে, আর কোড লাগবে না। ডাউনলোড শুরু না হলে বোতামটি চাপুন।"};
     const api = 'https://skribeflow-api.vercel.app/api/';
     const handoffKey = 'app-signin';
     const resendWait = 60;
@@ -313,7 +313,7 @@
       if (response.ok) return result;
       if (signed && response.status === 401) throw fail(copy.expired, { signIn: true });
       if (response.status === 429) throw fail(copy.wait);
-      if (path === 'account?action=request-code' && response.status === 400) throw fail(copy.badEmail);
+      if (path === 'account?action=request-code' && response.status === 400) throw fail(copy.refused[result.code] || copy.badEmail);
       if (path === 'account?action=verify-code' && [400, 401].includes(response.status)) {
         throw fail(copy.invalidCode, { wrongCode: true });
       }
@@ -351,7 +351,7 @@
         name.textContent = copy.plans.free;
         detail.textContent = copy.freeDetail;
         if (state.trial_ends_at) {
-          note.textContent = fill(copy.trialEnded, { date: day(state.trial_ends_at) });
+          note.textContent = state.trial_used_by === 'email' ? copy.trialUsed : fill(copy.trialEnded, { date: day(state.trial_ends_at) });
           note.hidden = false;
         }
       }
@@ -360,10 +360,12 @@
         note.hidden = false;
       }
       el('account-usage').hidden = false;
-      el('account-words').textContent = fill(copy.words, { n: number(state.weekly_words) });
+      // On Free, what counts towards the limit: another account of the same mailbox shares it.
+      const words = plan === 'free' ? state.free_words ?? state.weekly_words : state.weekly_words;
+      el('account-words').textContent = fill(copy.words, { n: number(words) });
       if (plan === 'free') {
         el('account-usage-detail').textContent = fill(copy.wordsOfLimit, { limit: number(state.weekly_limit) });
-        meter(el('account-usage-meter'), state.weekly_words / state.weekly_limit);
+        meter(el('account-usage-meter'), words / state.weekly_limit);
       } else {
         el('account-usage-detail').textContent = copy.wordsUnlimited;
         el('account-usage-meter').hidden = true;
