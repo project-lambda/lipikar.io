@@ -392,11 +392,84 @@
 </dialog>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
+  // The website's sign-in, shared by the account page and the checkout (build.py puts this in
+  // both). It is kept in this browser until sign-out, so the app can be connected later, from a
+  // new tab, without a second email code.
+  const accountSession = (() => {
+    const key = 'skribeflow-session';
+    const api = 'https://skribeflow-api.vercel.app/api/account?action=';
+    let memory = null;   // private browsing can block storage: then it lasts until a reload
+
+    function load() {
+      let saved = memory;
+      try {
+        saved = JSON.parse(localStorage.getItem(key)) || memory;
+      } catch {
+        // Blocked or damaged storage: use what this page has.
+      }
+      return saved && saved.token && saved.refresh && saved.email ? saved : null;
+    }
+    function save(value) {
+      memory = null;
+      try {
+        if (value) localStorage.setItem(key, JSON.stringify(value));
+        else localStorage.removeItem(key);
+      } catch {
+        memory = value;
+      }
+      return value;
+    }
+    function keep(result, address) {
+      return save({
+        token: result.access_token, refresh: result.refresh_token,
+        email: (result.user && result.user.email) || address,
+        expires: Date.now() + (result.expires_in || 3600) * 1000,
+      });
+    }
+    function post(action, payload, token) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      return fetch(api + action, {
+        method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(20000),
+      });
+    }
+    async function renew() {
+      const saved = load();   // another tab may have renewed it while this one waited
+      if (!saved || saved.expires > Date.now() + 60000) return saved;
+      const response = await post('refresh', { refresh_token: saved.refresh });
+      if (response.status === 401) return save(null);
+      if (!response.ok) throw new Error('unavailable');
+      return keep(await response.json(), saved.email);
+    }
+    // A session good for at least a minute; null when a new sign-in is needed. A refresh token
+    // works once, so tabs take turns.
+    function fresh() {
+      return navigator.locks ? navigator.locks.request(key, renew) : renew();
+    }
+    // Forgotten here at once; then the server ends the session (an old one is renewed first).
+    async function signOut() {
+      const saved = load();
+      save(null);
+      if (!saved) return;
+      try {
+        let { token } = saved;
+        if (saved.expires < Date.now() + 5000) {
+          const response = await post('refresh', { refresh_token: saved.refresh });
+          if (!response.ok) return;
+          token = (await response.json()).access_token;
+        }
+        await post('sign-out', {}, token);
+      } catch {
+        // Offline: this browser is signed out all the same.
+      }
+    }
+    return { load, keep, fresh, signOut, forget: () => save(null) };
+  })();
+
   (() => {
     const copy = {"bengaliDigits": true, "titles": {"plan": "প্ল্যান বেছে নিন", "email": "আপনার ইমেইল দিন", "code": "কোডটি লিখুন", "opening": "নিরাপদ পেমেন্ট খুলছে…", "retry": "পেমেন্ট খোলা যায়নি"}, "submit": {"plan": "পেমেন্টে যান", "email": "ইমেইলে কোড পাঠান", "code": "পেমেন্টে এগিয়ে যান", "retry": "আবার চেষ্টা করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "{email} অ্যাকাউন্টে Pro চালু হয়েছে। লিপিকার অ্যাপে এই ইমেইল দিয়ে সাইন ইন করুন।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।"};
     const sandbox = false;
     const api = 'https://skribeflow-api.vercel.app/api/';
-    const storeKey = 'checkout-session';
     const resendWait = 60;
     const track = window.track || (() => {});
     // An iPad also reports a Mac platform, but it has touch points.
@@ -438,26 +511,10 @@
       return copy.bengaliDigits ? String(value).replace(/\d/g, digit => '০১২৩৪৫৬৭৮৯'[digit]) : String(value);
     }
 
-    // The session lasts for this tab only, so a reload or a second plan does not ask for another code.
     function remember(value) {
       session = value;
-      try {
-        if (value) sessionStorage.setItem(storeKey, JSON.stringify(value));
-        else sessionStorage.removeItem(storeKey);
-      } catch {
-        // Private browsing can block storage. The session then lasts until the page reloads.
-      }
       account.hidden = !value;
       accountEmail.textContent = value ? value.email : '';
-    }
-    function restore() {
-      try {
-        const saved = JSON.parse(sessionStorage.getItem(storeKey));
-        if (saved && saved.token && saved.email && saved.expires > Date.now() + 60000) return saved;
-      } catch {
-        // Fall through to a signed-out page.
-      }
-      return null;
     }
 
     function note(message, kind) {
@@ -525,7 +582,19 @@
     }
     async function request(path, payload, signed) {
       const headers = { 'Content-Type': 'application/json' };
-      if (signed) headers.Authorization = 'Bearer ' + session.token;
+      if (signed) {
+        const last = session;
+        try {
+          session = await accountSession.fresh();
+        } catch {
+          throw fail(copy.offline);
+        }
+        if (!session) {
+          session = last;
+          throw fail(copy.expired, { signIn: true });
+        }
+        headers.Authorization = 'Bearer ' + session.token;
+      }
       let response;
       try {
         response = await fetch(api + path, {
@@ -591,7 +660,7 @@
       } catch (error) {
         if (error.signIn) {
           const last = session ? session.email : '';
-          remember(null);
+          remember(accountSession.forget());
           setStep('email');
           email.value = last;
           if (!dialog.open) {
@@ -626,12 +695,7 @@
           const token = setCode(code.value);
           if (token.length < 6) throw fail(copy.shortCode);
           const result = await request('account?action=verify-code', { email: pendingEmail, token });
-          remember({
-            token: result.access_token,
-            refresh: result.refresh_token,
-            email: (result.user && result.user.email) || pendingEmail,
-            expires: Date.now() + (result.expires_in || 3600) * 1000,
-          });
+          remember(accountSession.keep(result, pendingEmail));
           pendingEmail = sentTo = undefined;
           track('signin_verified', { surface: 'checkout' });
           await openCheckout();
@@ -662,17 +726,11 @@
       email.select();
     });
     signOut.addEventListener('click', () => {
-      // A session handed to the app is shared with it, so only forget it here.
-      const token = session && !session.shared && session.token;
+      void accountSession.signOut();
       remember(null);
       setStep('email');
       email.value = '';
       note('');
-      if (token) {
-        fetch(api + 'account?action=sign-out', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: '{}',
-        }).catch(() => {});
-      }
     });
 
     close.addEventListener('click', () => dialog.close());
@@ -701,7 +759,7 @@
 
     el('checkout-download-link').addEventListener('click', () => track('download_started', { surface: 'checkout' }));
 
-    remember(restore());
+    remember(accountSession.load());
     setStep('email');
     try {
       if (sandbox) Paddle.Environment.set('sandbox');

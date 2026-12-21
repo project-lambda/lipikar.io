@@ -55,11 +55,12 @@
     <div class="account-panel account-handoff" id="account-handoff" hidden>
       <h2 id="account-handoff-title">অ্যাপ যুক্ত হচ্ছে…</h2>
       <p id="account-handoff-help">সাইন-ইন প্রস্তুত হচ্ছে, একটু অপেক্ষা করুন।</p>
-      <a class="checkout-primary" id="account-open-app" href="#" hidden>অ্যাপ খুলুন</a>
+      <button class="checkout-primary" type="button" id="account-open-app" hidden><span class="checkout-spinner" aria-hidden="true"></span><span id="account-open-app-label" dir="auto">অ্যাপ খুলুন</span></button>
+      <button class="checkout-text" type="button" id="account-other" hidden>অন্য অ্যাকাউন্ট ব্যবহার করুন</button>
     </div>
     <div class="account-panel" id="account-download-panel">
       <h2>ম্যাক অ্যাপ নিন</h2>
-      <p id="account-download-help">macOS 26 বা তার পরের অ্যাপল সিলিকন ম্যাকের জন্য। ফাইলটি খুলে অ্যাপটি Applications-এ টেনে নিন, তারপর এই ইমেইল দিয়ে সাইন ইন করুন।</p>
+      <p id="account-download-help">macOS 26 বা তার পরের অ্যাপল সিলিকন ম্যাকের জন্য। ফাইলটি খুলে অ্যাপটি Applications-এ টেনে নিন, তারপর চালু করুন। এক ক্লিকেই এই অ্যাকাউন্টে যুক্ত হবে।</p>
       <a class="checkout-primary" id="account-download" href="https://download.skribeflow.io/SkribeFlow-0.1.32.dmg">ম্যাকের জন্য ডাউনলোড</a>
     </div>
     <div class="account-panel" id="account-plan" aria-live="polite">
@@ -83,10 +84,83 @@
   </div>
 </section>
 <script>
+  // The website's sign-in, shared by the account page and the checkout (build.py puts this in
+  // both). It is kept in this browser until sign-out, so the app can be connected later, from a
+  // new tab, without a second email code.
+  const accountSession = (() => {
+    const key = 'skribeflow-session';
+    const api = 'https://skribeflow-api.vercel.app/api/account?action=';
+    let memory = null;   // private browsing can block storage: then it lasts until a reload
+
+    function load() {
+      let saved = memory;
+      try {
+        saved = JSON.parse(localStorage.getItem(key)) || memory;
+      } catch {
+        // Blocked or damaged storage: use what this page has.
+      }
+      return saved && saved.token && saved.refresh && saved.email ? saved : null;
+    }
+    function save(value) {
+      memory = null;
+      try {
+        if (value) localStorage.setItem(key, JSON.stringify(value));
+        else localStorage.removeItem(key);
+      } catch {
+        memory = value;
+      }
+      return value;
+    }
+    function keep(result, address) {
+      return save({
+        token: result.access_token, refresh: result.refresh_token,
+        email: (result.user && result.user.email) || address,
+        expires: Date.now() + (result.expires_in || 3600) * 1000,
+      });
+    }
+    function post(action, payload, token) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      return fetch(api + action, {
+        method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(20000),
+      });
+    }
+    async function renew() {
+      const saved = load();   // another tab may have renewed it while this one waited
+      if (!saved || saved.expires > Date.now() + 60000) return saved;
+      const response = await post('refresh', { refresh_token: saved.refresh });
+      if (response.status === 401) return save(null);
+      if (!response.ok) throw new Error('unavailable');
+      return keep(await response.json(), saved.email);
+    }
+    // A session good for at least a minute; null when a new sign-in is needed. A refresh token
+    // works once, so tabs take turns.
+    function fresh() {
+      return navigator.locks ? navigator.locks.request(key, renew) : renew();
+    }
+    // Forgotten here at once; then the server ends the session (an old one is renewed first).
+    async function signOut() {
+      const saved = load();
+      save(null);
+      if (!saved) return;
+      try {
+        let { token } = saved;
+        if (saved.expires < Date.now() + 5000) {
+          const response = await post('refresh', { refresh_token: saved.refresh });
+          if (!response.ok) return;
+          token = (await response.json()).access_token;
+        }
+        await post('sign-out', {}, token);
+      } catch {
+        // Offline: this browser is signed out all the same.
+      }
+    }
+    return { load, keep, fresh, signOut, forget: () => save(null) };
+  })();
+
   (() => {
-    const copy = {"bengaliDigits": true, "titles": {"email": "অ্যাকাউন্টে সাইন ইন করুন", "code": "কোডটি লিখুন"}, "submit": {"email": "ইমেইলে কোড পাঠান", "code": "সাইন ইন করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "Pro চালু আছে।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।", "locale": "bn-BD", "plans": {"pro": "Pro", "trial": "Pro ডেমো", "free": "ফ্রি"}, "billing": {"monthly": "মাসিক", "yearly": "বার্ষিক"}, "proUntil": "বর্তমান মেয়াদ {date} পর্যন্ত।", "daysLeft": "{n} দিন বাকি", "dayLeft": "{n} দিন বাকি", "trialUntil": "{date} পর্যন্ত সব Pro সুবিধা পাবেন। এরপর অ্যাকাউন্ট ফ্রি প্ল্যানে চলবে।", "trialEnded": "আপনার ১৪ দিনের Pro ডেমো {date} তারিখে শেষ হয়েছে।", "freeDetail": "ম্যাক ও আইফোনে সপ্তাহে ২,০০০ শব্দ ডিকটেশন।", "sandboxPro": "পরীক্ষার জন্য এই অ্যাকাউন্টে স্যান্ডবক্স Pro চালু আছে।", "words": "{n} শব্দ ডিকটেশন", "wordsOfLimit": "ফ্রি প্ল্যানের {limit} শব্দের মধ্যে। প্রতি সোমবার গণনা নতুন করে শুরু হয়।", "wordsUnlimited": "আপনার প্ল্যানে সাপ্তাহিক সীমা নেই।", "handoffReady": "অ্যাপে ফিরে যান", "handoffReadyHelp": "ব্রাউজার SkribeFlow অ্যাপ খুলতে অনুমতি চাইতে পারে। অনুমতি দিলে সাইন-ইন শেষ হবে। লিংকটি ২ মিনিট কাজ করবে।", "handoffFailed": "অ্যাপ যুক্ত করা যায়নি", "handoffFailedHelp": "অ্যাপে ফিরে আবার সাইন ইন বেছে নিন।", "downloadStarted": "ডাউনলোড শুরু হয়েছে। না হলে বোতামটি চাপুন।"};
+    const copy = {"bengaliDigits": true, "titles": {"email": "অ্যাকাউন্টে সাইন ইন করুন", "code": "কোডটি লিখুন"}, "submit": {"email": "ইমেইলে কোড পাঠান", "code": "সাইন ইন করুন"}, "resend": "আবার কোড পাঠান", "resendIn": "{s} সেকেন্ড পর আবার কোড পাঠানো যাবে", "resent": "নতুন কোড পাঠিয়েছি।", "badEmail": "সঠিক ইমেইল ঠিকানা দিন।", "shortCode": "কোডের ৬টি সংখ্যাই লিখুন।", "invalidCode": "কোডটি ভুল অথবা মেয়াদ শেষ। আবার চেষ্টা করুন বা নতুন কোড নিন।", "wait": "আবার কোড চাইতে একটু অপেক্ষা করুন।", "expired": "সাইন-ইনের মেয়াদ শেষ হয়েছে। এগোতে ইমেইলটি আবার যাচাই করুন।", "offline": "সংযোগ পাওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "unavailable": "চেকআউট খুলছে না। আবার চেষ্টা করুন বা যোগাযোগ করুন।", "opening": "নিরাপদ পেমেন্ট খুলছে…", "completed": "পেমেন্ট হয়েছে। Pro চালু হয়েছে কি না দেখছি…", "proActive": "Pro চালু আছে।", "proPending": "পেমেন্ট হয়েছে। Pro চালু হতে কয়েক মিনিট লাগতে পারে। লিপিকার অ্যাপে {email} দিয়ে সাইন ইন করুন।", "locale": "bn-BD", "plans": {"pro": "Pro", "trial": "Pro ডেমো", "free": "ফ্রি"}, "billing": {"monthly": "মাসিক", "yearly": "বার্ষিক"}, "proUntil": "বর্তমান মেয়াদ {date} পর্যন্ত।", "daysLeft": "{n} দিন বাকি", "dayLeft": "{n} দিন বাকি", "trialUntil": "{date} পর্যন্ত সব Pro সুবিধা পাবেন। এরপর অ্যাকাউন্ট ফ্রি প্ল্যানে চলবে।", "trialEnded": "আপনার ১৪ দিনের Pro ডেমো {date} তারিখে শেষ হয়েছে।", "freeDetail": "ম্যাক ও আইফোনে সপ্তাহে ২,০০০ শব্দ ডিকটেশন।", "sandboxPro": "পরীক্ষার জন্য এই অ্যাকাউন্টে স্যান্ডবক্স Pro চালু আছে।", "words": "{n} শব্দ ডিকটেশন", "wordsOfLimit": "ফ্রি প্ল্যানের {limit} শব্দের মধ্যে। প্রতি সোমবার গণনা নতুন করে শুরু হয়।", "wordsUnlimited": "আপনার প্ল্যানে সাপ্তাহিক সীমা নেই।", "handoffReady": "অ্যাপে ফিরে যান", "handoffReadyHelp": "ব্রাউজার SkribeFlow অ্যাপ খুলতে অনুমতি চাইতে পারে। অনুমতি দিলেই সাইন ইন হয়ে যাবে। কিছু না হলে বোতামটি চাপুন।", "handoffFailed": "অ্যাপ যুক্ত করা যায়নি", "handoffAsk": "অ্যাপ যুক্ত করুন", "handoffAskHelp": "আপনি এখানে সাইন ইন করাই আছেন, তাই আর কোড লাগবে না।", "continueAs": "{email} দিয়ে চালিয়ে যান", "openApp": "অ্যাপ খুলুন", "tryAgain": "আবার চেষ্টা করুন", "downloadStarted": "ডাউনলোড শুরু হয়েছে। ফাইলটি খুলে অ্যাপটি Applications-এ টেনে নিয়ে চালু করুন। এক ক্লিকেই এই অ্যাকাউন্টে যুক্ত হবে, আর কোড লাগবে না। ডাউনলোড শুরু না হলে বোতামটি চাপুন।"};
     const api = 'https://skribeflow-api.vercel.app/api/';
-    const storeKey = 'checkout-session';
     const handoffKey = 'app-signin';
     const resendWait = 60;
     const track = window.track || (() => {});
@@ -110,6 +184,8 @@
     const feedback = el('checkout-feedback');
     const handoffPanel = el('account-handoff');
     const openApp = el('account-open-app');
+    const openAppLabel = el('account-open-app-label');
+    const otherAccount = el('account-other');
     let session;
     let handoff;
     let step;
@@ -138,21 +214,34 @@
         // Private browsing can block storage. The state then lasts until the page reloads.
       }
     }
-    function remember(value) {
-      session = value;
-      save(storeKey, value);
-    }
 
     // The app passes its request in the fragment, which is never sent to a server. Keep it in
     // tab storage so it survives a reload while the visitor fetches the code from their mail.
     const asked = new URLSearchParams(location.hash.slice(1));
     if (/^[A-Za-z0-9_-]{43}$/.test(asked.get('challenge') || '') && /^[A-Za-z0-9_-]{16,64}$/.test(asked.get('state') || '')) {
-      handoff = { challenge: asked.get('challenge'), state: asked.get('state'), app: asked.get('app') === 'ios' ? 'ios' : 'mac' };
+      handoff = {
+        challenge: asked.get('challenge'), state: asked.get('state'), app: asked.get('app') === 'ios' ? 'ios' : 'mac',
+        hop: Number(asked.get('hop')) || 0, at: Date.now(),
+      };
       save(handoffKey, handoff);
     } else {
       handoff = load(handoffKey);
+      // The app waits 15 minutes for its answer.
+      if (handoff && !(handoff.at > Date.now() - 15 * 60 * 1000)) handoff = null;
     }
     if (location.hash) history.replaceState(null, '', location.pathname);
+
+    // Browsers keep the two sites apart. The app opens one of them, but the person may have
+    // signed in on the other: look there once, and come back here if nobody is signed in.
+    const sites = { 'skribeflow.io': 'lipikar.io', 'lipikar.io': 'skribeflow.io' };
+    function tryOtherSite() {
+      const other = sites[location.hostname];
+      if (!handoff || !other || handoff.hop >= 2) return false;
+      const next = new URLSearchParams({ app: handoff.app, challenge: handoff.challenge, state: handoff.state, hop: handoff.hop + 1 });
+      save(handoffKey, null);
+      location.replace('https://' + other + '/account/#' + next);
+      return true;
+    }
 
     function setCode(value) {
       const clean = value.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 0x09E6)).replace(/\D/g, '').slice(0, 6);
@@ -199,7 +288,19 @@
     }
     async function request(path, payload, signed) {
       const headers = { 'Content-Type': 'application/json' };
-      if (signed) headers.Authorization = 'Bearer ' + session.token;
+      if (signed) {
+        const last = session;
+        try {
+          session = await accountSession.fresh();
+        } catch {
+          throw fail(copy.offline);
+        }
+        if (!session) {
+          session = last;
+          throw fail(copy.expired, { signIn: true });
+        }
+        headers.Authorization = 'Bearer ' + session.token;
+      }
       let response;
       try {
         response = await fetch(api + path, {
@@ -270,26 +371,58 @@
       track('account_viewed', { plan });
     }
 
-    // A code from /app-signin lets the app redeem this browser's refresh token once.
+    // Already signed in here: one click, no email code. The click is also what lets the browser
+    // open the app, and it shows which account the app is about to get.
+    function askForApp() {
+      handoffPanel.hidden = false;
+      el('account-handoff-title').textContent = copy.handoffAsk;
+      el('account-handoff-help').textContent = copy.handoffAskHelp;
+      openAppLabel.textContent = fill(copy.continueAs, { email: session.email });
+      openApp.hidden = otherAccount.hidden = false;
+      openApp.focus();
+    }
+    // A one-time code from /app-signin gives the app a session of its own. The request stays, so
+    // the button can make a new code if the browser's question was missed or took too long.
     async function handToApp() {
       handoffPanel.hidden = false;
-      const result = await request('app-signin?action=create', { challenge: handoff.challenge, refresh_token: session.refresh }, true);
-      const link = 'kotha://signin?code=' + encodeURIComponent(result.code) + '&state=' + encodeURIComponent(handoff.state);
+      const result = await request('app-signin?action=create', { challenge: handoff.challenge }, true);
       track('app_signin_handoff', { app: handoff.app });
-      // The app now owns the refresh token, so signing out here must not revoke the shared session.
-      remember({ token: session.token, email: session.email, expires: session.expires, shared: true });
-      handoff = null;
+      openApp.dataset.sent = '1';
       save(handoffKey, null);
       el('account-handoff-title').textContent = copy.handoffReady;
       el('account-handoff-help').textContent = copy.handoffReadyHelp;
-      openApp.href = link;
+      openAppLabel.textContent = copy.openApp;
       openApp.hidden = false;
-      location.href = link;
+      otherAccount.hidden = true;
+      location.href = 'kotha://signin?code=' + encodeURIComponent(result.code) + '&state=' + encodeURIComponent(handoff.state);
+    }
+    function handoffProblem(error) {
+      el('account-handoff-title').textContent = copy.handoffFailed;
+      el('account-handoff-help').textContent = error.message || copy.unavailable;
+      openAppLabel.textContent = copy.tryAgain;
+      openApp.hidden = false;
     }
 
     el('account-download').addEventListener('click', () => track('download_started', { surface: 'account' }));
 
-    async function showDashboard() {
+    openApp.addEventListener('click', async () => {
+      if (openApp.disabled) return;
+      openApp.disabled = true;
+      openApp.classList.add('is-busy');
+      try {
+        await handToApp();
+      } catch (error) {
+        if (error.signIn) showSignIn(session.email, error.message);
+        else handoffProblem(error);
+      } finally {
+        openApp.disabled = false;
+        openApp.classList.remove('is-busy');
+      }
+    });
+    otherAccount.addEventListener('click', () => leave());
+
+    // confirmed: the person has just signed in here for the app, so nothing is left to ask.
+    async function showDashboard(confirmed) {
       signin.hidden = true;
       dashboard.hidden = false;
       // A sign-in that came from the app means the app is already installed.
@@ -299,7 +432,8 @@
       el('account-plan-body').hidden = true;
       el('account-usage').hidden = true;
       try {
-        if (handoff) await handToApp();
+        if (handoff && confirmed) await handToApp();
+        else if (handoff) askForApp();
         showStatus(await request('account?action=status', {}, true));
       } catch (error) {
         if (error.signIn) {
@@ -310,14 +444,11 @@
         el('account-plan-body').hidden = false;
         el('account-plan-name').textContent = '';
         el('account-plan-detail').textContent = error.message || copy.unavailable;
-        if (handoff) {
-          el('account-handoff-title').textContent = copy.handoffFailed;
-          el('account-handoff-help').textContent = copy.handoffFailedHelp;
-        }
+        if (handoff && confirmed && !openApp.dataset.sent) handoffProblem(error);
       }
     }
     function showSignIn(address, message) {
-      remember(null);
+      session = accountSession.forget();
       dashboard.hidden = true;
       signin.hidden = false;
       el('account-app').hidden = !handoff;
@@ -368,16 +499,11 @@
           const token = setCode(code.value);
           if (token.length < 6) throw fail(copy.shortCode);
           const result = await request('account?action=verify-code', { email: pendingEmail, token });
-          remember({
-            token: result.access_token,
-            refresh: result.refresh_token,
-            email: (result.user && result.user.email) || pendingEmail,
-            expires: Date.now() + (result.expires_in || 3600) * 1000,
-          });
+          session = accountSession.keep(result, pendingEmail);
           pendingEmail = sentTo = undefined;
           track('signin_verified', { surface: 'account' });
           const fromApp = Boolean(handoff);
-          await showDashboard();
+          await showDashboard(true);
           // A new sign-in on a Mac starts the app download once. The button stays for later.
           if (!fromApp && onMac && session) {
             el('account-download-help').textContent = copy.downloadStarted;
@@ -405,25 +531,16 @@
       email.focus();
       email.select();
     });
-    el('account-sign-out').addEventListener('click', () => {
-      const current = session;
-      showSignIn();
+    function leave() {
+      void accountSession.signOut();
       handoffPanel.hidden = true;
-      if (current && !current.shared) {
-        fetch(api + 'account?action=sign-out', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + current.token }, body: '{}',
-        }).catch(() => {});
-      }
-    });
-
-    const saved = load(storeKey);
-    session = saved && saved.token && saved.email && saved.expires > Date.now() + 60000 ? saved : null;
-    // An app sign-in needs a refresh token to hand over. A session that already gave its token away must verify again.
-    if (session && !(handoff && !session.refresh)) {
-      showDashboard();
-    } else {
-      showSignIn(session ? session.email : '');
+      showSignIn();
     }
+    el('account-sign-out').addEventListener('click', leave);
+
+    session = accountSession.load();
+    if (session) showDashboard();
+    else if (!tryOtherSite()) showSignIn();
     sync();
   })();
 </script>
